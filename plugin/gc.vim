@@ -14,7 +14,8 @@ command GC ls! h | call feedkeys(':bd '
 
 augroup gc
 	autocmd!
-	autocmd BufModifiedSet,BufWrite * let b:gc = 0
+	autocmd BufModifiedSet,BufWrite,TermOpen * let b:gc = 0
+	autocmd TermClose * let b:gc = 1
 	autocmd BufNew * call s:gc()
 augroup END
 
@@ -24,7 +25,9 @@ function s:gc()
 	endif
 	let garbage = getbufinfo({'buflisted': 1})
 		\->filter({i,v -> empty(v.windows) && !v.changed
-			\ && empty(getbufvar(v.bufnr, '&buftype'))
+			\ && index(
+			\	['', 'terminal'],
+			\	getbufvar(v.bufnr, '&buftype')) >= 0
 			\ && get(v.variables, 'gc', 1)})
 		\->sort({a,b -> a.lastused < b.lastused ? 1 : -1})
 		\->filter({i -> i >= g:gc_unlist_age})
