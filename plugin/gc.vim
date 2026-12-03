@@ -25,7 +25,7 @@ function s:gc()
 	let garbage = getbufinfo({'bufloaded': 1})
 		\->filter({i,v -> empty(v.windows) && !v.changed
 			\ && index(
-			\	['', 'terminal'],
+			\	['', 'terminal', 'nofile'],
 			\	getbufvar(v.bufnr, '&buftype')) >= 0
 			\ && get(v.variables, 'gc', 1)})
 		\->sort({a,b -> a.lastused < b.lastused ? 1 : -1})
